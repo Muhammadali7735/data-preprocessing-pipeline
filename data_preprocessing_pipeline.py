@@ -24,7 +24,7 @@ def clean_gender(values: pd.Series) -> pd.Series:
 
 def clean_occupation(values: pd.Series) -> pd.Series:
     normalized = values.astype(str).str.lower().str.replace("_", " ")
-    normalized = normalized.replace({"engineer": "engineer", "data scientist": "data scientist", "data scientist": "data scientist", "teacher": "teacher", "nurse": "nurse", "lawyer": "lawyer", "doctor": "doctor"})
+    normalized = normalized.replace({"engineer": "engineer", "data scientist": "data scientist", "teacher": "teacher", "nurse": "nurse", "lawyer": "lawyer", "doctor": "doctor"})
     return normalized
 
 
@@ -62,12 +62,18 @@ def build_preprocessing_pipeline(raw_df: pd.DataFrame) -> pd.DataFrame:
     before_df = raw_df.copy()
 
     raw_df["age"] = pd.to_numeric(raw_df["age"], errors="coerce")
+    # Validate age: should be between 0 and 120
+    raw_df.loc[(raw_df["age"] < 0) | (raw_df["age"] > 120), "age"] = np.nan
+    
     raw_df["income"] = raw_df["income"].replace({"55k": 55000}).astype(float)
     raw_df["gender"] = clean_gender(raw_df["gender"])
     raw_df["occupation"] = clean_occupation(raw_df["occupation"])
     raw_df["city"] = clean_city(raw_df["city"])
 
     raw_df["years_experience"] = pd.to_numeric(raw_df["years_experience"], errors="coerce")
+    # Validate years_experience: should not be negative
+    raw_df.loc[raw_df["years_experience"] < 0, "years_experience"] = np.nan
+    
     raw_df["purchases_last_month"] = pd.to_numeric(raw_df["purchases_last_month"], errors="coerce")
 
     cleaned_df = raw_df.copy()
